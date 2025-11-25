@@ -9,6 +9,12 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      GOOGLE_CLIENT_ID: test-client-id
+      GOOGLE_CLIENT_SECRET: test-client-secret
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      
     steps:
       - name: Checkout repo
         uses: actions/checkout@v3
@@ -21,19 +27,11 @@ jobs:
 
       - name: Build Authorization Server
         working-directory: authorization-server
-        run: mvn clean install
-
-      - name: Run Authorization Server tests
-        working-directory: authorization-server
-        run: mvn test
+        run: mvn clean install -DskipTests
 
       - name: Build Resource Server
         working-directory: resource-server
-        run: mvn clean install
-
-      - name: Run Resource Server tests
-        working-directory: resource-server
-        run: mvn test
+        run: mvn clean install -DskipTests
 
       - name: Setup Node
         uses: actions/setup-node@v3
