@@ -1,0 +1,39 @@
+# application.yml - Authorization Server
+server:
+  port: ${SERVER_PORT:9000}
+
+logging:
+  level:
+    org.springframework.security: ${LOG_LEVEL:INFO}
+    org.springframework.security.oauth2: ${LOG_LEVEL:INFO}
+
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DB_URL:jdbc:mysql://localhost:3306/agprueba?createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+  
+  jpa:
+    defer-datasource-initialization: true
+    hibernate:
+      ddl-auto: update
+    generate-ddl: false
+    show-sql: ${JPA_SHOW_SQL:true}
+    properties:
+      hibernate:
+        format-sql: true
+  
+  security:
+    oauth2:
+      client:
+        registration:
+          google-idp:
+            provider: google
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: openid, https://www.googleapis.com/auth/userinfo.profile, https://www.googleapis.com/auth/userinfo.email
+            client-name: ag-prueba-app
+        provider:
+          google:
+            user-name-attribute: email
