@@ -1,81 +1,57 @@
-version: '3.8'
-
 services:
-  # Base de datos MySQL
   mysql:
     image: mysql:8.0
-    container_name: agprueba-mysql
+    ports:
+      - "3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: agprueba
-    ports:
-      - "3306:3306"
-    volumes:
-      - mysql-data:/var/lib/mysql
     networks:
-      - agprueba-network
+      - app-network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
-      timeout: 20s
-      retries: 10
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - mysql-data:/var/lib/mysql
 
-  # Authorization Server
   authorization-server:
-    build:
-      context: ./authorization-server
-      dockerfile: Dockerfile
-    container_name: agprueba-auth-server
-    environment:
-      SERVER_PORT: 9000
-      DB_URL: jdbc:mysql://mysql:3306/agprueba?createDatabaseIfNotExist=true
-      DB_USERNAME: root
-      DB_PASSWORD: root
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+    build: ./authorization-server
     ports:
       - "9000:9000"
     depends_on:
       mysql:
         condition: service_healthy
-    networks:
-      - agprueba-network
-
-  # Resource Server
-  resource-server:
-    build:
-      context: ./resource-server
-      dockerfile: Dockerfile
-    container_name: agprueba-resource-server
+    env_file:
+      - .env
     environment:
-      SERVER_PORT: 8080
       DB_URL: jdbc:mysql://mysql:3306/agprueba?createDatabaseIfNotExist=true
       DB_USERNAME: root
       DB_PASSWORD: root
-      JWT_ISSUER_URI: http://authorization-server:9000
+    networks:
+      - app-network
+
+  resource-server:
+    build: ./resource-server
     ports:
       - "8080:8080"
     depends_on:
-      mysql:
-        condition: service_healthy
+      - authorization-server
     networks:
-      - agprueba-network
+      - app-network
 
-  # Frontend Angular
   frontend:
-    build:
-      context: ./ag-prueba-front
-      dockerfile: Dockerfile
-    container_name: agprueba-frontend
+    build: ./ag-prueba-front
     ports:
       - "4200:80"
     depends_on:
-      - authorization-server
       - resource-server
     networks:
-      - agprueba-network
+      - app-network
 
 networks:
-  agprueba-network:
+  app-network:
     driver: bridge
 
 volumes:

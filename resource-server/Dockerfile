@@ -1,21 +1,18 @@
-# Dockerfile - Resource Server
-FROM eclipse-temurin:17-jdk-alpine AS build
+FROM maven:3.9-eclipse-temurin-17-alpine AS build
 
 WORKDIR /app
 
 # Copiar archivos Maven
 COPY pom.xml .
-COPY mvnw .
-COPY .mvn .mvn
 
 # Descargar dependencias
-RUN ./mvnw dependency:go-offline
+RUN mvn dependency:go-offline
 
 # Copiar código fuente
 COPY src ./src
 
 # Compilar la aplicación
-RUN ./mvnw clean package -DskipTests
+RUN mvn clean package -DskipTests
 
 # Imagen final
 FROM eclipse-temurin:17-jre-alpine
