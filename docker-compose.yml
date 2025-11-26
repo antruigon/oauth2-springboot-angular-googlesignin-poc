@@ -1,0 +1,58 @@
+services:
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: agprueba
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  authorization-server:
+    build: ./authorization-server
+    ports:
+      - "9000:9000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/agprueba?createDatabaseIfNotExist=true
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    networks:
+      - app-network
+
+  resource-server:
+    build: ./resource-server
+    ports:
+      - "8080:8080"
+    depends_on:
+      - authorization-server
+    networks:
+      - app-network
+
+  frontend:
+    build: ./ag-prueba-front
+    ports:
+      - "4200:80"
+    depends_on:
+      - resource-server
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  mysql-data:

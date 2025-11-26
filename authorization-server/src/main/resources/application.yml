@@ -23,6 +23,7 @@ spring:
     properties:
       hibernate:
         format-sql: true
+        dialect: org.hibernate.dialect.MySQLDialect
   
   security:
     oauth2:
