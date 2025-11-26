@@ -28,7 +28,7 @@ docker-compose down
 ## Notas
 
 El authorization-server necesita credenciales de Google OAuth2 para funcionar completamente.
-Para configurarlas, crear un archivo `.env` con:
+Para configurarlas, modificar el archivo `.env` con:
 
 ```
 GOOGLE_CLIENT_ID=tu-client-id
